@@ -29,6 +29,10 @@ on:
         description: Lowest Bandit severity that fails the build (low, medium, high)
         type: string
         default: high
+      apt-packages:
+        description: Space-separated Ubuntu packages the tests need (for example ffmpeg); empty installs none
+        type: string
+        default: ""
 
 permissions:
   contents: read
@@ -49,6 +53,14 @@ jobs:
         with:
           python-version: ${{ inputs.python-version }}
           enable-cache: true
+      - name: System packages
+        if: inputs.apt-packages != ''
+        env:
+          APT_PACKAGES: ${{ inputs.apt-packages }}
+        # APT_PACKAGES is left unquoted on purpose: it holds several space-separated package names
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q --no-install-recommends $APT_PACKAGES
       # --locked fails when uv.lock is out of date with pyproject.toml instead of silently re-resolving
       - run: uv sync --locked
       - name: Run tests

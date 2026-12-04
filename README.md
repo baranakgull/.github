@@ -75,6 +75,7 @@ jobs:
 | `lint-select` | `E9,F63,F7,F82` | Ruff rules that fail the build |
 | `bandit-paths` | `.` | Paths Bandit scans; empty skips Bandit |
 | `bandit-severity` | `high` | Lowest Bandit severity that fails the build |
+| `apt-packages` | empty | Ubuntu packages the tests need, such as `ffmpeg`; installed before `uv sync` |
 
 **node-ci.yml**
 
