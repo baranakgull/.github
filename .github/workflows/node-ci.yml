@@ -71,7 +71,7 @@ jobs:
   security:
     name: Security
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     permissions:
       contents: read
       pull-requests: read  # gitleaks lists the commits of the PR
@@ -92,3 +92,16 @@ jobs:
         env:
           AUDIT_LEVEL: ${{ inputs.audit-level }}
         run: npm audit --omit=dev --audit-level="$AUDIT_LEVEL"
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+      - name: Workflow security (zizmor)
+        run: uvx zizmor==1.33.1 --offline --min-severity medium --format github .
+      - name: Code patterns (semgrep)
+        # p/default finds SQL injection, command injection, XSS, weak crypto and similar; only ERROR-level rules fail
+        # the build. Mark a checked false positive with a "nosemgrep: <rule-id>" comment that says why.
+        run: uvx --python 3.12 semgrep==1.188.0 scan --config p/default --severity ERROR --error --metrics=off --quiet
+      - name: New vulnerable dependencies (dependency review)
+        # needs GitHub Advanced Security on private repositories
+        if: github.event_name == 'pull_request' && !github.event.repository.private
+        uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
+        with:
+          fail-on-severity: high
