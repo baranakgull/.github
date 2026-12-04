@@ -3,6 +3,7 @@
 Default community health files and reusable CI workflows for repositories owned by [@baranakgull](https://github.com/baranakgull).
 
 - [`SECURITY.md`](SECURITY.md): the default security policy for every repository that has no policy of its own.
+- [`CONTRIBUTING.md`](CONTRIBUTING.md), [issue templates](.github/ISSUE_TEMPLATE) and the [pull request template](.github/pull_request_template.md): used by every repository that has none of its own.
 - [`.github/workflows/python-ci.yml`](.github/workflows/python-ci.yml): CI for Python projects managed with uv.
 - [`.github/workflows/node-ci.yml`](.github/workflows/node-ci.yml): CI for Node.js projects managed with npm.
 - [`.github/workflows/repo-koruma.yml`](.github/workflows/repo-koruma.yml): an hourly job that applies the standard settings and files to every repository, including new ones.
