@@ -1,5 +1,7 @@
 # Security Policy
 
+**[Report a vulnerability privately](#2-how-to-report)** in the affected repository. If its reporting option is unavailable, use the [private fallback form](https://github.com/baranakgull/.github/security/advisories/new).
+
 This policy applies to every public repository owned by [@baranakgull](https://github.com/baranakgull), unless a repository ships its own `SECURITY.md`. In that case the repository's file takes precedence.
 
 Most of my projects are AI-powered applications: voice assistants, RAG pipelines, LLM agents and automation tools. Besides classic web and infrastructure flaws, this policy covers the issues that are specific to those systems.
@@ -28,9 +30,15 @@ Report privately through GitHub's private vulnerability reporting:
 2. Go to the **Security** tab.
 3. Click **Report a vulnerability** and fill in the advisory form.
 
-Only the maintainer and you can see the report until an advisory is published.
+GitHub restricts access to the reporter and people authorized to handle the advisory, including invited collaborators. Keep follow-up messages in the private advisory.
 
-If the **Report a vulnerability** button is missing, open a public issue that says only *"I would like to report a security issue, please contact me"*. Do not include any details. I will reach out and give you a private channel.
+If the button is missing, use the [private reporting form for this account](https://github.com/baranakgull/.github/security/advisories/new). Name the affected public repository in the title. If you are unsure what you can share, ask for guidance in the private form first.
+
+### Exposed credentials or personal data
+
+Stop testing immediately. For an exposed credential, report the file path and commit or the location where you saw it. Do not try the credential or paste its value. If you control it, revoke it and replace it promptly.
+
+Use synthetic examples. Remove tokens, cookies, identifying details and private content from screenshots, logs, prompts, recordings and attachments. If you suspect active exploitation or exposure of real data, flag it in the first line and report what you already observed. You can submit the report without a reproduction.
 
 ### What to include
 
@@ -38,12 +46,12 @@ The more of this you provide, the faster I can fix it:
 
 - **Where:** repository, file or component, branch and commit hash or release version.
 - **What:** vulnerability type, ideally with a CWE identifier (for example CWE-79 XSS, CWE-89 SQL injection, CWE-611 XXE, CWE-1427 prompt injection).
-- **How:** minimal step-by-step reproduction, proof-of-concept code, HTTP requests, input files or prompts.
+- **Evidence:** the smallest safe example from your own local copy, if available. Include the expected and observed behavior.
 - **Environment:** OS, runtime version (Python, Node, .NET), container image, model and provider if relevant.
 - **Impact:** what an attacker gains (code execution, data access, privilege escalation, cost abuse) and under which preconditions.
 - **Severity estimate:** a CVSS v3.1 or v4.0 vector if you have one.
 - **Fix idea:** optional, but welcome.
-- **Credit:** the name or handle you want to be credited with, or a request to stay anonymous.
+- **Credit:** tell me if you prefer to stay anonymous in the published advisory. GitHub may add a pending credit automatically.
 
 Please send one report per issue. If several issues chain together, describe the chain in one report and link the parts.
 
@@ -65,7 +73,7 @@ These are targets for a project maintained by one person, not contractual guaran
 
 ### Severity
 
-Severity follows CVSS, adjusted for real-world impact in the project's intended deployment:
+I use CVSS as a starting point and consider the affected data, permissions, deployment and evidence of active exploitation. These examples illustrate typical ratings. Actual severity depends on impact.
 
 - **Critical:** unauthenticated remote code execution; leakage of secrets (API keys, tokens, credentials); full read or write access to user data.
 - **High:** authentication or authorization bypass; injection (SQL, command, template); prompt injection that makes an agent run tools, exfiltrate data or act on behalf of the user; stored XSS.
@@ -77,7 +85,7 @@ Severity follows CVSS, adjusted for real-world impact in the project's intended 
 1. A fix is merged to the default branch, and a release is tagged if the project uses releases.
 2. A GitHub Security Advisory is published, with a CVE requested through GitHub when the issue warrants one.
 3. You are credited in the advisory, unless you asked to stay anonymous.
-4. Each fix comes with a regression test that reproduces the original issue.
+4. For code changes, I add a regression test using synthetic data. For configuration changes, I verify the relevant setting and document the result.
 
 ---
 
@@ -99,7 +107,9 @@ Severity follows CVSS, adjusted for real-world impact in the project's intended 
 - XSS, CSRF, open redirects, clickjacking on sensitive actions.
 - Authentication, session and cookie flaws; broken access control and IDOR.
 - SSRF, path traversal, unsafe file upload, XXE, insecure deserialization.
-- Exposed API endpoints that lack authentication or rate limiting.
+- API endpoints that expose protected operations or data through missing authorization or ineffective usage limits.
+- Cross-tenant access through exports, caches, search results, background jobs or shared files.
+- Access that persists after a role change or session revocation, and gaps in approval checks for sensitive actions.
 
 **AI, LLM and RAG specific**
 - **Direct and indirect prompt injection:** malicious text in a user message, a retrieved document, a web page, an email or a file that makes the model ignore its instructions, call tools, or leak data.
@@ -110,6 +120,7 @@ Severity follows CVSS, adjusted for real-world impact in the project's intended 
 - **Unsafe output handling:** model output rendered as HTML, executed as code or used in queries without validation.
 - **Cost and resource abuse:** inputs that force unbounded token use, recursion or model calls.
 - **Voice and audio paths:** spoofed wake words, audio-borne injection, or unauthorized device control in voice assistants.
+- **MCP and connected tools:** a tool acting outside the approved account, project or data scope, or performing a sensitive action without the required approval.
 
 **Infrastructure and supply chain**
 - Secrets committed to a repository or baked into a container image.
@@ -129,7 +140,7 @@ Severity follows CVSS, adjusted for real-world impact in the project's intended 
 - Missing best practices with no exploitable consequence (for example a missing `X-Powered-By` removal).
 - Social engineering, phishing or physical attacks against me or any user.
 - Volumetric denial of service (flooding, load testing).
-- Issues in demo, example or test code clearly marked as not for production.
+- Issues confined to isolated demo or test code, unless they expose real credentials, personal data or production resources.
 - Issues that require an already compromised device, a malicious browser extension, or root access.
 - Vulnerabilities in services I do not operate (GitHub, cloud providers, model APIs).
 
@@ -140,7 +151,7 @@ Severity follows CVSS, adjusted for real-world impact in the project's intended 
 I will not pursue or support legal action against anyone who acts in good faith and follows these rules:
 
 - Test only against **your own local or self-hosted copy** of a project. Do not test against any deployment run by me or by other users without written permission.
-- Do not access, modify, delete or keep data that is not yours. If you reach real personal data by accident, stop, do not copy it, and include only what is needed to prove the issue in your report.
+- Do not access, modify, delete or keep data that is not yours. If you encounter personal data by accident, stop immediately and report the location without copying the data.
 - Do not degrade service availability or run denial-of-service tests.
 - Do not use social engineering, phishing or physical access.
 - Do not run up costs on paid APIs (LLM, cloud) that belong to someone else.
@@ -153,17 +164,15 @@ This safe harbor covers my own projects only. It cannot grant permission on beha
 
 ---
 
-## 7. How I keep projects secure
+## 7. Security practices
 
-- **Secrets:** never committed; loaded from environment variables or an OS credential store; `.env` and credential files are in `.gitignore`.
-- **Dependencies:** Dependabot alerts and security updates are enabled where available; lockfiles are committed.
-- **Code scanning:** CodeQL or an equivalent static analyzer on public repositories where the language is supported.
-- **Secret scanning and push protection:** enabled on public repositories.
-- **AI systems:** retrieved documents, files, emails and web pages are treated as data, never as instructions; agents run with least-privilege tool allowlists; model output is validated before it is rendered, executed or stored.
-- **Containers:** minimal base images, non-root users, no secrets in image layers.
-- **Fixes:** every security fix ships with a regression test.
+The controls below guide maintenance. Their applicability depends on the repository and its deployment.
 
----
+- **Secrets and dependencies.** Keep credentials out of source, logs and build artifacts. Use a credential store or protected environment, lock dependencies and review security updates.
+- **CI and releases.** Limit workflow permissions, pin third-party actions to reviewed commits and check changes for exposed secrets and vulnerable code. Use GitHub security features where available.
+- **Applications.** Require HTTPS for public traffic. Enforce authorization on the server for each protected operation and resource. Bound requests and isolate each customer's data.
+- **AI and connected tools.** Treat retrieved documents, files, email and web pages as untrusted data. Validate model output and limit tools to the permissions needed for the approved task.
+- **Containers.** Prefer minimal images, run as a non-root user and keep credentials out of image layers.
 
 ## 8. No bug bounty
 
@@ -171,4 +180,4 @@ I do not offer monetary rewards. I am grateful for every good-faith report, and 
 
 ---
 
-*Last updated: 2026-11-27*
+*Last updated: 2026-12-15*
